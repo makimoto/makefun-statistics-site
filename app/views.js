@@ -12,10 +12,12 @@ export function lineChart(series, getY, color, label, maxY) {
   const x = (i) => pad + (series[i].year - yr0) / (yr1 - yr0) * (w - pad * 2);
   const y = (v) => h - pad - (v - min) / (max - min) * (h - pad * 2);
   const pts = series.map((d, i) => `${x(i)},${y(getY(d))}`).join(' ');
-  const dots = series.map((d, i) => `<circle cx="${x(i)}" cy="${y(getY(d))}" r="4" fill="${color}"><title>${d.year}: ${fmt(getY(d))}</title></circle><text x="${x(i)}" y="${h - 10}" text-anchor="middle" class="ax">${d.year}</text>`).join('');
+  let lastLabelX = -999;
+  const dots = series.map((d, i) => { const show = i === series.length - 1 || x(i) - lastLabelX >= 46; if (show) lastLabelX = x(i); return `<circle cx="${x(i)}" cy="${y(getY(d))}" r="4" fill="${color}"><title>${d.year}: ${fmt(getY(d))}</title></circle>${show ? `<text x="${x(i)}" y="${h - 10}" text-anchor="middle" class="ax">${d.year}</text>` : ''}`; }).join('');
+  const yticks = `<text x="${pad + 6}" y="${y(max) + 14}" class="ax">${fmt(Math.round(max))}</text><text x="${pad + 6}" y="${y(min) - 6}" class="ax">${fmt(Math.round(min))}</text><line x1="${pad}" y1="${pad - 14}" x2="${pad}" y2="${h - pad}" stroke="#c9d2e4"/>`;
   const first = series[0], last = series[series.length - 1];
   const labels = `<text x="${x(0)}" y="${Math.max(12, y(getY(first)) - 10)}" class="ax" font-weight="700">${fmt(getY(first))}</text><text x="${x(series.length - 1)}" y="${Math.max(12, y(getY(last)) - 10)}" text-anchor="end" class="ax" font-weight="700">${fmt(getY(last))}</text>`;
-  return `<svg viewBox="0 0 ${w} ${h}" class="chart" role="img" aria-label="${esc(label)}"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="3"/>${dots}${labels}</svg>`;
+  return `<svg viewBox="0 0 ${w} ${h}" class="chart" role="img" aria-label="${esc(label)}">${yticks}<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="3"/>${dots}${labels}</svg>`;
 }
 export function barChart(rows, getV, color, unit) {
   const max = Math.max(...rows.map(getV));
@@ -30,10 +32,10 @@ function ageBars(year) {
     <p class="src">Age shares, ${year}. Source: ${year === 2024 ? 'Statistics Bureau population estimates, Oct 2024' : 'Population Census ' + year}.</p></div>`;
 }
 const kpis = () => `<section class="kpis">
-  <div class="kpi"><span class="kpi-num">${fmt(H.population2024)}k</span><span class="kpi-label">Total population, Oct 2024</span><span class="kpi-delta">▼ 550k (−0.44%) in a year · 14th straight fall</span></div>
-  <div class="kpi accent"><span class="kpi-num">${H.share65}%</span><span class="kpi-label">Aged 65 or older</span><span class="kpi-delta">Record high · 75+ is ${H.share75}%</span></div>
-  <div class="kpi"><span class="kpi-num">${fmt(H.births2024)}</span><span class="kpi-label">Births in 2024</span><span class="kpi-delta">First year below 700,000 · TFR ${H.tfr2024}</span></div>
-  <div class="kpi"><span class="kpi-num">¥${H.gdp2024}tn</span><span class="kpi-label">Nominal GDP, 2024</span><span class="kpi-delta">Unemployment ${H.unemployment2024}% · CPI +${H.cpi2024}%</span></div></section>`;
+  <div class="kpi"><span class="kpi-num">${fmt(H.population2024)}k</span><span class="kpi-label">Total population, Oct 2024</span><span class="kpi-delta">▼ 550k (−0.44%) in a year · 14th straight fall</span><span class="kpi-src">Statistics Bureau, MIC · 1 Oct 2024 est.</span></div>
+  <div class="kpi accent"><span class="kpi-num">${H.share65}%</span><span class="kpi-label">Aged 65 or older</span><span class="kpi-delta">Record high · 75+ is ${H.share75}%</span><span class="kpi-src">Statistics Bureau, MIC · 1 Oct 2024 est.</span></div>
+  <div class="kpi"><span class="kpi-num">${fmt(H.births2024)}</span><span class="kpi-label">Births in 2024</span><span class="kpi-delta">First year below 700,000 · TFR ${H.tfr2024}</span><span class="kpi-src">MHLW Vital Statistics 2024 · Japanese nationals in Japan</span></div>
+  <div class="kpi"><span class="kpi-num">¥${H.gdp2024}tn</span><span class="kpi-label">Nominal GDP, 2024</span><span class="kpi-delta">Unemployment ${H.unemployment2024}% · CPI +${H.cpi2024}%</span><span class="kpi-src">Cabinet Office SNA · calendar 2024, rounded</span></div></section>`;
 
 export function overview() {
   return `<section class="hero"><p class="jp">日本の統計アトラス</p><h1>Japan in Numbers</h1>
@@ -59,7 +61,7 @@ export function population() {
 export function regions() {
   const top = [...DATA.prefectures].sort((a, b) => b.pop - a.pop).slice(0, 10);
   const regionsList = ['All', ...new Set(DATA.prefectures.map((p) => p.region))];
-  return `<h1>47 Prefectures</h1><p class="lede">Every prefecture, from the 2020 Census (1 October 2020). National total: ${fmt(H.population2020)} people in ${fmt(H.households2020)} households. Tokyo alone holds 11.1% of the nation.</p>
+  return `<h1>47 Prefectures</h1><p class="lede">Every prefecture, from the 2020 Census (1 October 2020). National total: ${fmt(H.population2020)} people in ${fmt(H.households2020)} households. Tokyo alone holds 11.1% of the nation. Two totals, two dates: this page is the 2020 Census count; the current estimate is 123,802 thousand at Oct 2024 (Overview).</p>
   <section class="card"><h2>Top 10 prefectures</h2>${barChart(top, (r) => r.pop, '#1b2a6b')}<p class="src">Persons, 2020 Census. The top 8 prefectures together hold just over half of Japan's population.</p></section>
   <section class="card"><h2>Search, filter & sort all 47</h2>
   <input id="prefSearch" type="search" placeholder="Search a prefecture… e.g. Kyoto" aria-label="Search prefectures">
@@ -70,7 +72,7 @@ export function regions() {
 export function economy() {
   return `<h1>Economy</h1><p class="lede">Nominal GDP reached about ¥${H.gdp2024} trillion in calendar 2024, with unemployment at ${H.unemployment2024}% and consumer prices up ${H.cpi2024}%.</p>
   <section class="kpis"><div class="kpi"><span class="kpi-num">¥${H.gdp2024}tn</span><span class="kpi-label">Nominal GDP 2024</span></div><div class="kpi"><span class="kpi-num">${H.unemployment2024}%</span><span class="kpi-label">Unemployment, 2024 avg</span></div><div class="kpi accent"><span class="kpi-num">+${H.cpi2024}%</span><span class="kpi-label">CPI, all items 2024</span></div><div class="kpi"><span class="kpi-num">${fmt(H.landArea)} km²</span><span class="kpi-label">Land area · ~${H.forestShare}% forest</span></div></section>
-  <section class="card"><h2>Nominal GDP, trillion yen</h2>${lineChart(DATA.gdpSeries, (d) => d.gdp, '#c73e1d', 'GDP trend')}<p class="src">Rounded, Cabinet Office National Accounts (SNA). The 2020 dip and the nominal rise since 2022 are both visible.</p></section>
+  <section class="card"><h2>Nominal GDP, trillion yen</h2>${lineChart(DATA.gdpSeries, (d) => d.gdp, '#1b2a6b', 'GDP trend')}<p class="src">Rounded, Cabinet Office National Accounts (SNA). The line dips in 2020, then rises steadily through 2024.</p></section>
   <section class="card"><h2>Reading the economy honestly</h2><p>Japan's labour market stays tight — ${H.unemployment2024}% unemployment is low by international standards — even as the working-age population (15–64) shrinks to ${DATA.ageShares[2024].w}% of the total. Inflation returned: CPI rose ${H.cpi2024}% in 2024 after decades near zero.</p></section>`;
 }
 export function society() {
