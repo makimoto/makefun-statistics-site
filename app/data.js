@@ -25,13 +25,13 @@ export const DATA = {
   ],
   ageShares: {
     1970: { y: 24.0, w: 68.9, o: 7.1 },
-    2000: { y: 14.6, w: 68.1, o: 17.3 },
+    2000: { y: 14.6, w: 68.1, o: 17.4 },
     2024: { y: 11.2, w: 59.6, o: 29.3 },
   },
-  ageCounts2024: { y: 13830, w: 73728, o: 36244, o75: 20777 },
+  ageCounts2024: { y: 13830, w: 73728, o: 36243, o75: 20777 },
   vitals: [
     { year: 2024, births: 686061, deaths: 1605298, natural: -919237, tfr: 1.15 },
-    { year: 2023, births: 727277, deaths: 1575763, natural: -848486, tfr: 1.20 },
+    { year: 2023, births: 727288, deaths: 1576016, natural: -848728, tfr: 1.20 },
   ],
   gdpSeries: [
     { year: 2015, gdp: 538 }, { year: 2019, gdp: 562 }, { year: 2020, gdp: 539 },
@@ -44,7 +44,7 @@ export const DATA = {
     ["Fukushima", "Tohoku", 1833152], ["Ibaraki", "Kanto", 2867009], ["Tochigi", "Kanto", 1933146],
     ["Gunma", "Kanto", 1939110], ["Saitama", "Kanto", 7344765], ["Chiba", "Kanto", 6284480],
     ["Tokyo", "Kanto", 14047594], ["Kanagawa", "Kanto", 9237337], ["Niigata", "Chubu", 2201272],
-    ["Toyama", "Chubu", 1034814], ["Ishikawa", "Chubu", 1132181], ["Fukui", "Chubu", 766863],
+    ["Toyama", "Chubu", 1034814], ["Ishikawa", "Chubu", 1132526], ["Fukui", "Chubu", 766863],
     ["Yamanashi", "Chubu", 809974], ["Nagano", "Chubu", 2048011], ["Gifu", "Chubu", 1978742],
     ["Shizuoka", "Chubu", 3633202], ["Aichi", "Chubu", 7542415], ["Mie", "Kansai", 1770254],
     ["Shiga", "Kansai", 1413610], ["Kyoto", "Kansai", 2578087], ["Osaka", "Kansai", 8837685],
@@ -58,8 +58,8 @@ export const DATA = {
   ].map(([name, region, pop]) => ({ name, region, pop, share: +(pop / 126146099 * 100).toFixed(2) })),
   stories: [
     { title: "Births fall below 700,000", body: "686,061 babies were born in 2024 — the first year under 700,000 — while deaths hit a record 1,605,298. Japan shrank naturally by 919,237 people in one year.", tag: "Vital statistics 2024" },
-    { title: "The world's oldest large population", body: "29.3% of residents are 65 or older — a record high — and 16.8% are 75 or older. In 1970 the 65+ share was just 7.1%.", tag: "Population estimates 2024" },
-    { title: "Record foreign residents", body: "3,506 thousand foreign residents now live in Japan, a record high, even as the Japanese-national population fell to 120,296 thousand.", tag: "Population estimates 2024" },
+    { title: "A record-old population", body: "29.3% of residents are 65 or older — a record high — and 16.8% are 75 or older. In 1970 the 65+ share was just 7.1%.", tag: "Population estimates 2024" },
+    { title: "Record foreign residents", body: "3,506 thousand foreign residents lived in Japan as of October 2024, a record high, even as the Japanese-national population fell to 120,296 thousand.", tag: "Population estimates 2024" },
     { title: "Fourteen years of decline", body: "Total population has fallen every year since 2011. The 2024 total, 123,802 thousand, is 4,255 thousand below the 2010 census peak of 128,057 thousand.", tag: "Population estimates 2024" },
   ],
   sources: [
